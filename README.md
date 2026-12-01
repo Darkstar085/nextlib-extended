@@ -9,7 +9,7 @@ NextLib Extended is an Android library providing FFmpeg codecs, advanced subtitl
 ## ⚙️ How It Works (Working)
 
 NextLib Extended bridges native C/C++ multimedia libraries to AndroidX Media3 via JNI:
-* **Audio & Video Decoding:** Bundles FFmpeg decoders and `dav1d` (AV1). When Android's hardware `MediaCodec` does not support a format (e.g., AC3, EAC3, TrueHD, DTS, AV1), NextLib smoothly falls back to native software rendering.
+* **Audio & Video Decoding:** Bundles FFmpeg decoders and `dav1d` (AV1). When Android's hardware `MediaCodec` does not support a format (e.g., AC3, EAC3, TrueHD, DTS, AV1), NextLib smoothly falls back to native software rendering. Includes capped default video threads for big.LITTLE SoCs, optional `AV_CODEC_FLAG_LOW_DELAY` decoding, broadened Dolby Vision HEVC fallback, `AudioSink` compressed bitstream passthrough preference, and opt-in HDR10 surface downscaling.
 * **Styled Subtitles:** Uses `libass` along with FreeType and HarfBuzz to accurately render complex ASS/SSA subtitles (karaoke, styling, embedded fonts, animations) as bitmap overlays.
 * **Extraction & Probing:** Offers FFmpeg-based container demuxing, metadata extraction, and frame thumbnail retrieval.
 
@@ -58,12 +58,12 @@ nextlib-extended/
 
 ### 1. Dependency Setup
 
-Add the 1.1.0 dependencies to your module's `build.gradle.kts`:
+Add the 1.2.0 dependencies to your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.github.darkstar085:nextlib-extended-media3ext:1.1.0")
-    implementation("io.github.darkstar085:nextlib-extended-mediainfo:1.1.0")
+    implementation("io.github.darkstar085:nextlib-extended-media3ext:1.2.0")
+    implementation("io.github.darkstar085:nextlib-extended-mediainfo:1.2.0")
 }
 ```
 
