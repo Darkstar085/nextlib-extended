@@ -39,13 +39,13 @@ android {
 
     sourceSets {
         named("main") {
-            java.srcDirs("src/main/kotlin")
+            java.directories.add("src/main/kotlin")
         }
         named("test") {
-            java.srcDirs("src/test/kotlin")
+            java.directories.add("src/test/kotlin")
         }
         named("androidTest") {
-            java.srcDirs("src/androidTest/kotlin")
+            java.directories.add("src/androidTest/kotlin")
         }
     }
 

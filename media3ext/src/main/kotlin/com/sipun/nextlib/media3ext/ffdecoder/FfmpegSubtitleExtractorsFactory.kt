@@ -35,6 +35,7 @@ class FfmpegSubtitleExtractorsFactory @JvmOverloads constructor(
     }
 
     @Deprecated("Legacy subtitle decoding is deprecated in Media3")
+    @Suppress("DEPRECATION")
     override fun experimentalSetTextTrackTranscodingEnabled(enabled: Boolean) = apply {
         delegate.experimentalSetTextTrackTranscodingEnabled(enabled)
         transcode = enabled

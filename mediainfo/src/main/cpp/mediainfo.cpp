@@ -230,6 +230,8 @@ void media_info_build(JNIEnv *env, jobject jMediaInfoBuilder, const char *uri, i
             case AVMEDIA_TYPE_SUBTITLE:
                 onSubtitleStreamFound(env, jMediaInfoBuilder, avFormatContext, pos);
                 break;
+            default:
+                break;
         }
     }
 
