@@ -59,6 +59,10 @@ final class FfmpegVideoDecoder extends
      *                                decoder.
      */
     public FfmpegVideoDecoder(int numInputBuffers, int numOutputBuffers, int initialInputBufferSize, int threads, Format format) throws FfmpegDecoderException {
+        this(numInputBuffers, numOutputBuffers, initialInputBufferSize, threads, format, false);
+    }
+
+    public FfmpegVideoDecoder(int numInputBuffers, int numOutputBuffers, int initialInputBufferSize, int threads, Format format, boolean lowDelay) throws FfmpegDecoderException {
         super(new DecoderInputBuffer[numInputBuffers], new VideoDecoderOutputBuffer[numOutputBuffers]);
 
         if (!FfmpegLibrary.isAvailable()) {
@@ -71,7 +75,7 @@ final class FfmpegVideoDecoder extends
         // Format uses clockwise degrees. Ignore unsupported non-right-angle rotations.
         int rotation = format.rotationDegrees % 360;
         rotationDegrees = rotation % 90 == 0 ? (rotation + 360) % 360 : 0;
-        nativeContext = ffmpegInitialize(codecName, extraData, threads, hasHdr10ColorInfo(format.colorInfo));
+        nativeContext = ffmpegInitialize(codecName, extraData, threads, hasHdr10ColorInfo(format.colorInfo), lowDelay);
         if (nativeContext == 0) {
             throw new FfmpegDecoderException("Failed to initialize decoder.");
         }
@@ -80,10 +84,11 @@ final class FfmpegVideoDecoder extends
 
     @Nullable
     static String getDecoderMimeType(Format format) {
-        if (MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)
-                && hasHdr10ColorInfo(format.colorInfo)) {
+        if (MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)) {
             var profile = CodecSpecificDataUtil.getCodecProfileAndLevel(format);
-            if (profile != null && profile.first == android.media.MediaCodecInfo.CodecProfileLevel.DolbyVisionProfileDvheDtb) {
+            if (profile != null && (profile.first == android.media.MediaCodecInfo.CodecProfileLevel.DolbyVisionProfileDvheDtb
+                    || profile.first == android.media.MediaCodecInfo.CodecProfileLevel.DolbyVisionProfileDvheSt
+                    || profile.first == android.media.MediaCodecInfo.CodecProfileLevel.DolbyVisionProfileDvheStn)) {
                 return MimeTypes.VIDEO_H265;
             }
         }
@@ -251,7 +256,7 @@ final class FfmpegVideoDecoder extends
     }
 
     private native long ffmpegInitialize(
-            String codecName, @Nullable byte[] extraData, int threads, boolean hdr10);
+            String codecName, @Nullable byte[] extraData, int threads, boolean hdr10, boolean lowDelay);
 
     private native long ffmpegReset(long context);
 

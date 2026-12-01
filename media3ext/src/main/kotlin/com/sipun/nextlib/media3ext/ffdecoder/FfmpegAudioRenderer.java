@@ -79,6 +79,8 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
     String mimeType = Assertions.checkNotNull(format.sampleMimeType);
     if (!FfmpegLibrary.isAvailable() || !MimeTypes.isAudio(mimeType)) {
       return C.FORMAT_UNSUPPORTED_TYPE;
+    } else if (isPassthroughSupported(format, mimeType)) {
+      return C.FORMAT_UNSUPPORTED_SUBTYPE;
     } else if (!FfmpegLibrary.supportsFormat(mimeType)
         || (!sinkSupportsFormat(format, C.ENCODING_PCM_16BIT)
             && !sinkSupportsFormat(format, C.ENCODING_PCM_FLOAT))) {
@@ -127,6 +129,16 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
         .setSampleRate(decoder.getSampleRate())
         .setPcmEncoding(decoder.getEncoding())
         .build();
+  }
+
+  private boolean isPassthroughSupported(Format format, String mimeType) {
+    return (MimeTypes.AUDIO_AC3.equals(mimeType)
+            || MimeTypes.AUDIO_E_AC3.equals(mimeType)
+            || MimeTypes.AUDIO_E_AC3_JOC.equals(mimeType)
+            || MimeTypes.AUDIO_DTS.equals(mimeType)
+            || MimeTypes.AUDIO_DTS_HD.equals(mimeType)
+            || MimeTypes.AUDIO_TRUEHD.equals(mimeType))
+        && getSinkFormatSupport(format) == SINK_FORMAT_SUPPORTED_DIRECTLY;
   }
 
   /**

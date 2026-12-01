@@ -41,6 +41,7 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
     private final int numOutputBuffers;
 
     private final int threads;
+    private final boolean lowDelay;
 
     @Nullable private FfmpegVideoDecoder decoder;
 
@@ -65,7 +66,7 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
                 eventHandler,
                 eventListener,
                 maxDroppedFramesToNotify,
-                /* threads= */ getRuntime().availableProcessors(),
+                /* threads= */ Math.min(getRuntime().availableProcessors(), 4),
                 DEFAULT_NUM_OF_INPUT_BUFFERS,
                 DEFAULT_NUM_OF_OUTPUT_BUFFERS);
     }
@@ -92,10 +93,31 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
             int threads,
             int numInputBuffers,
             int numOutputBuffers) {
+        this(
+                allowedJoiningTimeMs,
+                eventHandler,
+                eventListener,
+                maxDroppedFramesToNotify,
+                threads,
+                numInputBuffers,
+                numOutputBuffers,
+                /* lowDelay= */ false);
+    }
+
+    public FfmpegVideoRenderer(
+            long allowedJoiningTimeMs,
+            @Nullable Handler eventHandler,
+            @Nullable VideoRendererEventListener eventListener,
+            int maxDroppedFramesToNotify,
+            int threads,
+            int numInputBuffers,
+            int numOutputBuffers,
+            boolean lowDelay) {
         super(allowedJoiningTimeMs, eventHandler, eventListener, maxDroppedFramesToNotify);
         this.threads = threads;
         this.numInputBuffers = numInputBuffers;
         this.numOutputBuffers = numOutputBuffers;
+        this.lowDelay = lowDelay;
     }
 
     @Override
@@ -140,7 +162,7 @@ public final class FfmpegVideoRenderer extends DecoderVideoRenderer {
     protected Decoder<DecoderInputBuffer, ? extends VideoDecoderOutputBuffer, ? extends DecoderException> createDecoder(Format format, @Nullable CryptoConfig cryptoConfig) throws DecoderException {
         TraceUtil.beginSection("createFfmpegVideoDecoder");
         int initialInputBufferSize = format.maxInputSize != Format.NO_VALUE ? format.maxInputSize : DEFAULT_INPUT_BUFFER_SIZE;
-        FfmpegVideoDecoder decoder = new FfmpegVideoDecoder(numInputBuffers, numOutputBuffers, initialInputBufferSize, threads, format);
+        FfmpegVideoDecoder decoder = new FfmpegVideoDecoder(numInputBuffers, numOutputBuffers, initialInputBufferSize, threads, format, lowDelay);
         this.decoder = decoder;
         TraceUtil.endSection();
         return decoder;

@@ -96,9 +96,8 @@ struct ScaleContext {
         av_frame_free(&converted);
     }
 
-    bool PrepareSurfaceFrame(const AVFrame *frame, AVFrame &reduced) {
-        // shortcut: cap PQ Surface output at 1280 pixels on its long edge until GPU tone mapping is available.
-        constexpr int maxHdrEdge = 1280;
+    bool PrepareSurfaceFrame(const AVFrame *frame, AVFrame &reduced, int maxHdrEdge = 0) {
+        if (maxHdrEdge <= 0) return false;
         const int edge = std::max(frame->width, frame->height);
         if (frame->color_trc != AVCOL_TRC_SMPTE2084 || edge <= maxHdrEdge) return false;
 
@@ -361,7 +360,8 @@ struct JniContext {
 JniContext *createVideoContext(JNIEnv *env,
                                AVCodec *codec,
                                jbyteArray extraData,
-                               jint threads) {
+                               jint threads,
+                               jboolean lowDelay) {
     auto jniContext = std::make_unique<JniContext>();
 
     AVCodecContext *codecContext = avcodec_alloc_context3(codec);
@@ -385,6 +385,9 @@ JniContext *createVideoContext(JNIEnv *env,
 
     codecContext->thread_count = threads > 0 ? threads : 0;
     codecContext->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
+    if (lowDelay) {
+        codecContext->flags |= AV_CODEC_FLAG_LOW_DELAY;
+    }
     codecContext->flags2 |= AV_CODEC_FLAG2_FAST;
     codecContext->err_recognition = AV_EF_IGNORE_ERR;
     int result = avcodec_open2(codecContext, codec, nullptr);
@@ -413,14 +416,15 @@ Java_com_sipun_nextlib_media3ext_ffdecoder_FfmpegVideoDecoder_ffmpegInitialize(J
                                                                                  jstring codec_name,
                                                                                  jbyteArray extra_data,
                                                                                  jint threads,
-                                                                                 jboolean hdr10) {
+                                                                                 jboolean hdr10,
+                                                                                 jboolean low_delay) {
     AVCodec *codec = getCodecByName(env, codec_name);
     if (!codec) {
         LOGE("Codec not found.");
         return 0L;
     }
 
-    auto *context = createVideoContext(env, codec, extra_data, threads);
+    auto *context = createVideoContext(env, codec, extra_data, threads, low_delay);
     if (context) context->hdr10 = hdr10;
     return reinterpret_cast<jlong>(context);
 }
