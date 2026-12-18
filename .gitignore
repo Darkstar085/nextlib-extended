@@ -1,16 +1,40 @@
-*.iml
-.gradle
-.idea
+# Gradle & Android
+.gradle/
+build/
+**/build/
 local.properties
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
 
-ffmpeg/build
-ffmpeg/output
-ffmpeg/sources
-ffmpeg/cmake
-ffmpeg/licenses
+# Native & CMake
+.cxx/
+.externalNativeBuild/
+*.so
+*.o
+*.a
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# FFmpeg build & prebuilt staging
+ffmpeg/build/
+ffmpeg/output/
+ffmpeg/sources/
+ffmpeg/cmake/
+ffmpeg/licenses/
+ffmpeg/*.zip
+ffmpeg/.output-staging/

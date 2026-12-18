@@ -14,8 +14,8 @@ NextLib Extended bridges native C/C++ multimedia libraries to AndroidX Media3 vi
 * **Extraction & Probing:** Offers FFmpeg-based container demuxing, metadata extraction, and frame thumbnail retrieval.
 
 ### Supported Decoders
-* **Audio:** Vorbis, Opus, FLAC, ALAC, PCM (u-law/a-law), MP3, AMR-NB, AMR-WB, AAC, AC3, EAC3, DCA (DTS), MLP, TrueHD
-* **Video:** H.264, HEVC (H.265), VP8, VP9, AV1 (`dav1d`)
+* **Audio:** Vorbis, Opus, FLAC, ALAC, PCM (u-law/a-law, DVD PCM), MP2, MP3, AMR-NB, AMR-WB, AAC, AC3, EAC3, DCA (DTS), MLP, TrueHD, WMA
+* **Video:** H.264, HEVC (H.265), VP8, VP9, AV1 (`dav1d`), MPEG-1, MPEG-2, MPEG-4, WMV, VC-1
 * **Subtitles:** ASS/SSA (`libass`), PGS, VobSub, DVB
 
 ---
@@ -58,12 +58,12 @@ nextlib-extended/
 
 ### 1. Dependency Setup
 
-Add the 1.2.0 dependencies to your module's `build.gradle.kts`:
+Add the 1.3.0 dependencies to your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.github.darkstar085:nextlib-extended-media3ext:1.2.0")
-    implementation("io.github.darkstar085:nextlib-extended-mediainfo:1.2.0")
+    implementation("io.github.darkstar085:nextlib-extended-media3ext:1.3.0")
+    implementation("io.github.darkstar085:nextlib-extended-mediainfo:1.3.0")
 }
 ```
 
@@ -164,6 +164,21 @@ decoderManager.selectAudioDecoder(DecoderMode.AUTO)
 decoderManager.detach()
 player.release()
 ```
+
+---
+
+### 6. FFmpeg Extraction & Interlaced Output
+
+Use `FfmpegMediaSourceFactory` for FFmpeg container extraction (HW+ playback, HDR10/HDR10+, Dolby Vision base layers, ADTS AAC, and keyframe-aligned MPEG-TS seeking) with selectable subtitle rendering:
+
+```kotlin
+val source = FfmpegMediaSourceFactory(dataSourceFactory).createMediaSource(
+    item = mediaItem,
+    subtitleRenderingMode = SubtitleRenderingMode.MEDIA3, // or SubtitleRenderingMode.FFMPEG
+)
+```
+
+When using YUV output with `FfmpegVideoRenderer`, cast the received `VideoDecoderOutputBuffer` to `FfmpegVideoDecoderOutputBuffer` to inspect `isInterlaced()` and `isTopFieldFirst()` before releasing the buffer.
 
 ---
 
