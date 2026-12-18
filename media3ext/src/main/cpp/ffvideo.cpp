@@ -361,6 +361,8 @@ JniContext *createVideoContext(JNIEnv *env,
                                AVCodec *codec,
                                jbyteArray extraData,
                                jint threads,
+                               jint width,
+                               jint height,
                                jboolean lowDelay) {
     auto jniContext = std::make_unique<JniContext>();
 
@@ -383,6 +385,10 @@ JniContext *createVideoContext(JNIEnv *env,
         env->GetByteArrayRegion(extraData, 0, size, (jbyte *) codecContext->extradata);
     }
 
+    if (width > 0 && height > 0) {
+        codecContext->width = width;
+        codecContext->height = height;
+    }
     codecContext->thread_count = threads > 0 ? threads : 0;
     codecContext->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
     if (lowDelay) {
@@ -397,12 +403,14 @@ JniContext *createVideoContext(JNIEnv *env,
     }
 
     // Populate JNI References.
-    jclass outputBufferClass = env->FindClass("androidx/media3/decoder/VideoDecoderOutputBuffer");
+    jclass outputBufferClass = env->FindClass(
+            "com/sipun/nextlib/media3ext/ffdecoder/FfmpegVideoDecoderOutputBuffer");
+    if (!outputBufferClass) return nullptr;
     jniContext->data_field = env->GetFieldID(outputBufferClass, "data", "Ljava/nio/ByteBuffer;");
     jniContext->decoder_private_field = env->GetFieldID(outputBufferClass, "decoderPrivate", "J");
     jniContext->init_for_private_frame_method = env->GetMethodID(outputBufferClass, "initForPrivateFrame", "(II)V");
     jniContext->init_for_yuv_frame_method = env->GetMethodID(outputBufferClass, "initForYuvFrame", "(IIIII)Z");
-    jniContext->init_method = env->GetMethodID(outputBufferClass, "init", "(JILjava/nio/ByteBuffer;)V");
+    jniContext->init_method = env->GetMethodID(outputBufferClass, "initFromFfmpeg", "(JIZZ)V");
 
     if (env->ExceptionCheck()) return nullptr;
     return jniContext.release();
@@ -416,6 +424,8 @@ Java_com_sipun_nextlib_media3ext_ffdecoder_FfmpegVideoDecoder_ffmpegInitialize(J
                                                                                  jstring codec_name,
                                                                                  jbyteArray extra_data,
                                                                                  jint threads,
+                                                                                 jint width,
+                                                                                 jint height,
                                                                                  jboolean hdr10,
                                                                                  jboolean low_delay) {
     AVCodec *codec = getCodecByName(env, codec_name);
@@ -424,7 +434,7 @@ Java_com_sipun_nextlib_media3ext_ffdecoder_FfmpegVideoDecoder_ffmpegInitialize(J
         return 0L;
     }
 
-    auto *context = createVideoContext(env, codec, extra_data, threads, low_delay);
+    auto *context = createVideoContext(env, codec, extra_data, threads, width, height, low_delay);
     if (context) context->hdr10 = hdr10;
     return reinterpret_cast<jlong>(context);
 }
@@ -588,7 +598,9 @@ Java_com_sipun_nextlib_media3ext_ffdecoder_FfmpegVideoDecoder_ffmpegReceiveFrame
         if (frame->color_trc == AVCOL_TRC_UNSPECIFIED) frame->color_trc = AVCOL_TRC_SMPTE2084;
     }
 
-    env->CallVoidMethod(output_buffer, jniContext->init_method, frame->pts, output_mode, nullptr);
+    env->CallVoidMethod(output_buffer, jniContext->init_method, frame->pts, output_mode,
+                        (frame->flags & AV_FRAME_FLAG_INTERLACED) != 0,
+                        (frame->flags & AV_FRAME_FLAG_TOP_FIELD_FIRST) != 0);
     if (env->ExceptionCheck()) {
         av_frame_free(&frame);
         return VIDEO_DECODER_ERROR_OTHER;

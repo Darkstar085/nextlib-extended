@@ -117,7 +117,8 @@ public final class FfmpegLibrary {
       case MimeTypes.AUDIO_MLAW -> "pcm_mulaw";
       case MimeTypes.AUDIO_ALAW -> "pcm_alaw";
       case MimeTypes.AUDIO_RAW -> "pcm_s16le";
-      case "audio/x-ms-wma", "audio/wma" -> "wmav2";
+      case "audio/x-ms-wma", "audio/wma", "audio/x-ms-wmav2" -> "wmav2";
+      case "audio/x-pcm-dvd" -> "pcm_dvd";
       case "audio/x-ape", "audio/ape" -> "ape";
       case "audio/x-wavpack", "audio/wavpack" -> "wavpack";
       case "audio/x-tta", "audio/tta" -> "tta";
@@ -128,11 +129,12 @@ public final class FfmpegLibrary {
       case MimeTypes.VIDEO_H264 -> "h264";
       case MimeTypes.VIDEO_H265 -> "hevc";
       case MimeTypes.VIDEO_AV1 -> "libdav1d";
-      case MimeTypes.VIDEO_MPEG -> "mpegvideo";
+      case MimeTypes.VIDEO_MPEG -> "mpeg1video";
       case MimeTypes.VIDEO_MPEG2 -> "mpeg2video";
       case MimeTypes.VIDEO_VP8 -> "vp8";
       case MimeTypes.VIDEO_VP9 -> "vp9";
       case "video/vc1", "video/wvc1", "video/x-ms-wmv", "video/x-wmv" -> "vc1";
+      case "video/x-ms-wmv2" -> "wmv2";
       case "video/mp4v", "video/mp4v-es", "video/divx" -> "mpeg4";
       case MimeTypes.VIDEO_H263 -> "h263";
       case "video/x-prores" -> "prores";

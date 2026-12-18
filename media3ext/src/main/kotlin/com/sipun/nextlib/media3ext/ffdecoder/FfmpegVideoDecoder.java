@@ -75,7 +75,7 @@ final class FfmpegVideoDecoder extends
         // Format uses clockwise degrees. Ignore unsupported non-right-angle rotations.
         int rotation = format.rotationDegrees % 360;
         rotationDegrees = rotation % 90 == 0 ? (rotation + 360) % 360 : 0;
-        nativeContext = ffmpegInitialize(codecName, extraData, threads, hasHdr10ColorInfo(format.colorInfo), lowDelay);
+        nativeContext = ffmpegInitialize(codecName, extraData, threads, format.width, format.height, hasHdr10ColorInfo(format.colorInfo), lowDelay);
         if (nativeContext == 0) {
             throw new FfmpegDecoderException("Failed to initialize decoder.");
         }
@@ -148,7 +148,7 @@ final class FfmpegVideoDecoder extends
     @Override
     protected VideoDecoderOutputBuffer createOutputBuffer() {
         if (outputBuffers == null) outputBuffers = new ArrayList<>();
-        VideoDecoderOutputBuffer outputBuffer = new VideoDecoderOutputBuffer(this::releaseOutputBuffer);
+        VideoDecoderOutputBuffer outputBuffer = new FfmpegVideoDecoderOutputBuffer(this::releaseOutputBuffer);
         outputBuffers.add(outputBuffer);
         return outputBuffer;
     }
@@ -256,7 +256,7 @@ final class FfmpegVideoDecoder extends
     }
 
     private native long ffmpegInitialize(
-            String codecName, @Nullable byte[] extraData, int threads, boolean hdr10, boolean lowDelay);
+            String codecName, @Nullable byte[] extraData, int threads, int width, int height, boolean hdr10, boolean lowDelay);
 
     private native long ffmpegReset(long context);
 
